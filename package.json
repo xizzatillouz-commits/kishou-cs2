@@ -1,0 +1,31 @@
+{
+  "name": "kishou-cs2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test test.js",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@laihoe/demoparser2": "^0.42.3",
+    "csgo-protobuf": "^4.1.17",
+    "csgo-sharecode": "^7.0.1",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "lucide": "^1.94.0",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "7zip-bin": "^5.2.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3"
+  }
+}

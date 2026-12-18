@@ -1,0 +1,5 @@
+*
+!package*.json
+!*.js
+!public
+public/hero.png
