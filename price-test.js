@@ -3,7 +3,9 @@ const { chromium } = require("playwright"),
   path = require("node:path"),
   assert = require("node:assert/strict");
 (async () => {
-  const dir = fs.mkdtempSync(path.resolve("data/price-test-"));
+  const dir = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "kishou-price-test-"),
+  );
   process.env.STORE = dir;
   process.env.ORIGIN = "http://127.0.0.1:44216";
   const { app, db } = require("./server");

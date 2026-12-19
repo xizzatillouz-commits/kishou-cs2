@@ -124,7 +124,12 @@ function jobs(items) {
 }
 function home() {
   const tools = [
-    ["import", "gamepad-2", "Steam matchlari", "Avtomatik import"],
+    [
+      "import",
+      "gamepad-2",
+      "Steam matchlari",
+      state.cloud ? "Windows orqali import" : "Avtomatik import",
+    ],
     ["upload", "scissors", "Video montaj", "Kesish, rang va tezlik"],
     ["formats", "ratio", "Eksport formatlari", "1:1, 9:16, 16:9 va boshqalar"],
   ];
@@ -362,8 +367,9 @@ function editor() {
  ${select("display", "Ekranda ko‘rinishi", { auto: "Avto • kvadrat fayl 16:10 ekranda", wide: "To‘liq ekran • 16:10", native: "Faylning o‘z nisbati" })}
  ${select("grade", "Rang", { original: "Asl", cinema: "Kino", cold: "Sovuq", mono: "Oq-qora" })}
  <label class="row"><input type="checkbox" name="audio" checked>Ovoz</label>
- ${demo ? "<p>Steam ochiq, CS2 yopiq bo‘lsin. Render paytida o‘yin ishga tushadi.</p>" : ""}
+ ${demo && state.cloud ? '<a class="button primary" href="https://github.com/xizzatillouz-commits/kishou-cs2#readme">3D yozuv uchun Windows versiyasi ↗</a>' : demo ? "<p>Steam ochiq, CS2 yopiq bo‘lsin. Render paytida o‘yin ishga tushadi.</p>" : ""}
  <details><summary>Narx tafsilotlari</summary><div id="bill"></div></details><button class="primary" id="export"></button></form></div>`;
+  if (demo && state.cloud) $("#export").hidden = $("#export").disabled = true;
   if (demo) {
     for (const n of ["filter", "round", "kills"])
       $("[name=" + n + "]").onchange = () => moments(true);

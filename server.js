@@ -177,7 +177,7 @@ app.get("/steam", limit({ windowMs: 60000, limit: 20 }), (req, res) => {
       }),
   );
 });
-app.get("/verify", async (req, res) => {
+app.get("/verify", limit({ windowMs: 60000, limit: 30 }), async (req, res) => {
   const q = req.query,
     state = q.state;
   const a = one(

@@ -28,7 +28,8 @@ async function start() {
   const initial = await request("&select=version,payload");
   let version = initial.version;
   fs.mkdirSync(STORE, { recursive: true });
-  const file = path.join(STORE, "studio.db");
+  process.env.STORE = fs.mkdtempSync(path.join(STORE, "instance-"));
+  const file = path.join(process.env.STORE, "studio.db");
   if (initial.payload) {
     if (fs.existsSync(file + "-wal")) throw Error("Cloud STORE must be fresh");
     fs.writeFileSync(file, gunzipSync(Buffer.from(initial.payload, "base64")), {
