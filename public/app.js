@@ -128,7 +128,7 @@ function home() {
     ["upload", "scissors", "Video montaj", "Kesish, rang va tezlik"],
     ["formats", "ratio", "Eksport formatlari", "1:1, 9:16, 16:9 va boshqalar"],
   ];
-  return `<section class="hero" data-enter><div><div class="kicker">Kishou CS2　/　有馬</div><h1>Demo studiyasi<span class="orange">.</span></h1><p>${state.cloud ? "Demoni tahlil qiling yoki video yuklab klip yarating. 3D POV va Steam Desktop uchun Windows ilovasi kerak." : "Matchdagi eng yaxshi lahzalarni tanlang va 3D POV klipga aylantiring."}</p><div class="actions">${btn("upload", "Demo yuklash", "upload", "primary")}${state.steamSync?.feed ? '<a class="button ghost" href="#matches">' + icon("gamepad-2") + "Steam • " + state.steamSync.games.length + " match</a>" : user?.steam ? btn("import", "Match importi", "link-2", "ghost") : '<a class="button ghost" href="/steam">' + icon("link-2") + "Steam ulash</a>"}</div>${state.cloud ? '<a class="desktop" href="https://github.com/xizzatillouz-commits/kishou-cs2#readme">Windows versiyasi ↗</a>' : ""}</div></section>
+  return `<section class="hero" data-enter><div><div class="kicker">Kishou CS2　/　有馬</div><h1>Demo studiyasi<span class="orange">.</span></h1><p>${state.cloud ? "Demoni tahlil qiling yoki video yuklab klip yarating. Fayllar vaqtinchalik (200 MB gacha). 3D POV va Steam Desktop Windows’da ishlaydi." : "Matchdagi eng yaxshi lahzalarni tanlang va 3D POV klipga aylantiring."}</p><div class="actions">${btn("upload", "Demo yuklash", "upload", "primary")}${state.steamSync?.feed ? '<a class="button ghost" href="#matches">' + icon("gamepad-2") + "Steam • " + state.steamSync.games.length + " match</a>" : user?.steam ? btn("import", "Match importi", "link-2", "ghost") : '<a class="button ghost" href="/steam">' + icon("link-2") + "Steam ulash</a>"}</div>${state.cloud ? '<a class="desktop" href="https://github.com/xizzatillouz-commits/kishou-cs2#readme">Windows versiyasi ↗</a>' : ""}</div></section>
  ${sec("Tezkor amallar")}<div class="tools">${tools.map(([cmd, i, t, d]) => `<button class="tool" data-cmd="${cmd}">${box(i)}<div><strong>${t}</strong><p>${d}</p></div>${icon("arrow-up-right")}</button>`).join("")}</div>
  ${sec("So‘nggi fayllar", '<a class="row link" href="#matches">Barchasi ' + icon("arrow-right") + "</a>")}<div class="stack">${rows(list.sources.slice(0, 3))}</div>${list.jobs.length ? sec("So‘nggi kliplar") + '<div class="stack">' + jobs(list.jobs.slice(0, 3)) + "</div>" : ""}`;
 }
@@ -672,6 +672,11 @@ function steamPanel() {
   );
 }
 function importDialog() {
+  if (state.cloud)
+    return modal(
+      "Steam matchlari",
+      '<p>Avtomatik import va 3D yozuv Windows ilovasida ishlaydi. Saytda .dem yoki video faylini yuklashingiz mumkin. Fayllar vaqtinchalik, tayyor klipni yuklab oling.</p><a class="button primary" href="https://github.com/xizzatillouz-commits/kishou-cs2#readme">Windows versiyasi ↗</a>',
+    );
   const { feed, web } = state.steamSync || {};
   modal(
     "Steam matchlari",

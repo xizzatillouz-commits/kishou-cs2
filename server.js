@@ -11,7 +11,10 @@ const validId = (s) =>
   );
 const cloud = !!process.env.RENDER_EXTERNAL_URL;
 const port = Number(process.env.PORT || 4317),
-  origin = process.env.ORIGIN || process.env.RENDER_EXTERNAL_URL || "http://127.0.0.1:" + port;
+  origin =
+    process.env.ORIGIN ||
+    process.env.RENDER_EXTERNAL_URL ||
+    "http://127.0.0.1:" + port;
 const root = path.resolve(
   process.env.STORE ||
     path.join(process.env.LOCALAPPDATA || "data", "OrbitFrag"),
@@ -54,7 +57,9 @@ if (!fs.existsSync(key))
   fs.writeFileSync(key, randomBytes(24).toString("base64url"), { mode: 0o600 });
 const app = express();
 if (cloud) app.set("trust proxy", 1);
-app.get("/health", (req,res)=>res.json({service:"Kishou CS2",version:1}));
+app.get("/health", (req, res) =>
+  res.json({ service: "Kishou CS2", version: 1, ...app.locals.storage?.() }),
+);
 app.use(
   require("helmet")({
     strictTransportSecurity: false,
@@ -67,6 +72,35 @@ app.use(
   }),
   express.json({ limit: "32kb" }),
 );
+app.use((req, res, next) => {
+  if (
+    !app.locals.persist ||
+    (req.method !== "POST" && !["/steam", "/verify"].includes(req.path))
+  )
+    return next();
+  const end = res.end;
+  res.end = function (...args) {
+    app.locals
+      .persist()
+      .then(() => end.apply(res, args))
+      .catch(() => {
+        app.locals.stop();
+        if (res.headersSent) return res.destroy();
+        res.statusCode = 503;
+        for (const h of ["location", "content-length", "set-cookie", "etag"])
+          res.removeHeader(h);
+        res.setHeader("Content-Type", "application/json");
+        end.call(
+          res,
+          JSON.stringify({
+            error: "Ma’lumot saqlanmadi. Qayta urinib ko‘ring.",
+          }),
+        );
+      });
+    return res;
+  };
+  next();
+});
 app.post("/payme", money.callback);
 function check(ok, msg = "Noto‘g‘ri so‘rov", status = 400) {
   if (!ok) throw Object.assign(Error(msg), { status });
@@ -99,7 +133,10 @@ const limit = require("express-rate-limit").rateLimit;
 app.post("/login", limit({ windowMs: 60000, limit: 10 }), (req, res) => {
   check(
     typeof req.body.key === "string" &&
-      equal(req.body.key, process.env.ADMIN_PASSWORD || fs.readFileSync(key, "utf8").trim()),
+      equal(
+        req.body.key,
+        process.env.ADMIN_PASSWORD || fs.readFileSync(key, "utf8").trim(),
+      ),
     "Admin kaliti xato",
     403,
   );
@@ -219,13 +256,14 @@ app.get("/verify", async (req, res) => {
     desktop?.steam === steam &&
     !sync.status(linked.id).feed
   )
-    if(!cloud) await sync.sync(linked, { mode: "desktop" }).catch(() => {});
+    if (!cloud) await sync.sync(linked, { mode: "desktop" }).catch(() => {});
   res.redirect("/#matches");
 });
 
 app.get("/api/me", (req, res) =>
   res.json({
-    cloud, user: req.user || null,
+    cloud,
+    user: req.user || null,
     steamSync: req.user ? sync.status(req.user.id) : null,
     packs,
     pay: money.enabled,
@@ -322,7 +360,11 @@ app.get("/api/source/:id", (req, res) => {
 });
 const upload = require("multer")({
   dest: root,
-  limits: { fileSize: cloud ? 200 * 1024 ** 2 : 2 * 1024 ** 3, files: 1, fields: 0 },
+  limits: {
+    fileSize: cloud ? 200 * 1024 ** 2 : 2 * 1024 ** 3,
+    files: 1,
+    fields: 0,
+  },
 }).single("file");
 async function ingest(uid, file, name, expected) {
   const id = uuid(),
@@ -383,7 +425,7 @@ app.post(
     const uid = req.user.id;
     const dir = fs.mkdtempSync(path.join(root, "import-"));
     try {
-      check(!cloud,"Match importi Windows versiyasida ishlaydi",409);
+      check(!cloud, "Match importi Windows versiyasida ishlaydi", 409);
       if (req.body.latest) {
         check(req.user.admin);
         return res.json(await sync.sync(req.user, { mode: "desktop" }));
@@ -452,7 +494,14 @@ const sync = require("./sync")({
   check,
   busy: () => busy,
 });
-if(cloud) app.post(["/api/import","/api/sync"],(req,res,next)=>next(Object.assign(Error("Bu funksiya Windows versiyasida ishlaydi"),{status:409})));
+if (cloud)
+  app.post(["/api/import", "/api/sync"], (req, res, next) =>
+    next(
+      Object.assign(Error("Bu funksiya Windows versiyasida ishlaydi"), {
+        status: 409,
+      }),
+    ),
+  );
 sync.install(app, limit);
 function refund(job, err) {
   tx(() => {
@@ -508,6 +557,7 @@ async function nextJob() {
       );
   } finally {
     busy = false;
+    if (app.locals.persist) await app.locals.persist().catch(app.locals.stop);
     setImmediate(nextJob);
   }
 }
@@ -672,4 +722,4 @@ if (require.main === module)
     sync.start();
     nextJob();
   });
-module.exports = { app, db, root, sync };
+module.exports = { app, db, root, sync, refund };

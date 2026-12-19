@@ -7,4 +7,4 @@ COPY *.js ./
 COPY public ./public
 ENV NODE_ENV=production STORE=/tmp/kishou
 USER node
-CMD ["node","server.js"]
+CMD ["node","cloud.js"]
